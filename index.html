@@ -8,16 +8,16 @@
 *{box-sizing:border-box}
 :root{--ink:#101828;--muted:#667085;--blue:#175cd3;--cyan:#12b5cb;--gold:#f6b73c;--line:#dbe4ef;--bad:#d92d20}
 body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 0,#d7ecff 0,transparent 34%),radial-gradient(circle at 95% 15%,#ffe8b8 0,transparent 28%),linear-gradient(145deg,#eaf1f8,#f8fafc 55%,#edf6f7);min-height:100vh}
-.shell{width:min(920px,100%);margin:0 auto;padding:28px 18px 44px}
-.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b1f3a,#123f73 58%,#087f8c);color:#fff;border-radius:28px;padding:34px;box-shadow:0 22px 55px rgba(16,42,80,.22)}
+.shell{width:min(820px,100%);margin:0 auto;padding:16px 14px 24px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b1f3a,#123f73 58%,#087f8c);color:#fff;border-radius:24px;padding:22px 26px;box-shadow:0 22px 55px rgba(16,42,80,.22)}
 .hero:after{content:"";position:absolute;width:320px;height:320px;border:52px solid rgba(255,255,255,.08);border-radius:50%;left:-120px;top:-150px}
 .eyebrow{position:relative;z-index:1;display:inline-flex;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);padding:7px 12px;border-radius:999px;font-size:14px;font-weight:700}
-h1{position:relative;z-index:1;margin:18px 0 10px;font-size:clamp(30px,6vw,52px);line-height:1.2}
-.hero p{position:relative;z-index:1;margin:0;color:#dbeafe;font-size:18px;line-height:1.8;max-width:680px}
-.stats{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
-.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 16px;min-width:128px}
-.stat b{display:block;font-size:24px}.stat span{color:#dbeafe;font-size:14px}
-.card{background:#fff;border:1px solid rgba(219,228,239,.9);border-radius:26px;padding:30px;margin-top:22px;box-shadow:0 18px 45px rgba(16,42,80,.12)}
+h1{position:relative;z-index:1;margin:12px 0 7px;font-size:clamp(27px,5vw,40px);line-height:1.2}
+.hero p{position:relative;z-index:1;margin:0;color:#dbeafe;font-size:16px;line-height:1.6;max-width:680px}
+.stats{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 14px;min-width:104px}
+.stat b{display:block;font-size:20px}.stat span{color:#dbeafe;font-size:14px}
+.card{background:#fff;border:1px solid rgba(219,228,239,.9);border-radius:22px;padding:20px 22px;margin-top:14px;box-shadow:0 18px 45px rgba(16,42,80,.12)}
 label.field{display:block;font-weight:800;margin-bottom:10px}
 input{width:100%;border:2px solid var(--line);border-radius:16px;padding:16px 18px;font-size:18px;outline:none;transition:.2s;background:#fbfdff}
 input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(23,92,211,.12);background:#fff}
@@ -32,18 +32,18 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(23,92,211,.12);ba
 .person{font-weight:800}.person span{color:var(--muted);font-weight:600}
 .clock{direction:ltr;background:#101828;color:#fff;border-radius:999px;padding:9px 16px;font-size:20px;font-weight:900;letter-spacing:1px}
 .clock.warn{background:var(--bad)}
-.progress{height:12px;background:#e6edf5;border-radius:999px;overflow:hidden;margin:22px 0 10px}
+.progress{height:9px;background:#e6edf5;border-radius:999px;overflow:hidden;margin:14px 0 7px}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--gold));border-radius:999px;transition:width .35s}
 .meta{display:flex;justify-content:space-between;color:var(--muted);font-weight:700}
-.question{font-size:clamp(23px,4vw,34px);line-height:1.55;margin:28px 0 22px}
-.options{display:grid;gap:13px}
-.option{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:#f8fafc;border:2px solid var(--line);border-radius:18px;padding:17px;font-size:18px;line-height:1.6;cursor:pointer;transition:.18s;color:var(--ink)}
+.question{font-size:clamp(20px,3.4vw,27px);line-height:1.45;margin:16px 0 14px}
+.options{display:grid;gap:9px}
+.option{display:flex;align-items:center;gap:11px;width:100%;text-align:right;background:#f8fafc;border:2px solid var(--line);border-radius:15px;padding:11px 13px;font-size:16px;line-height:1.45;cursor:pointer;transition:.18s;color:var(--ink)}
 .option:hover{border-color:#9ec5fe;background:#f2f7ff;transform:translateY(-1px)}
 .option.sel{border-color:var(--blue);background:#eaf2ff;box-shadow:0 10px 24px rgba(23,92,211,.13)}
-.letter{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#fff;border:1px solid var(--line);font-weight:900;color:var(--blue)}
+.letter{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:12px;background:#fff;border:1px solid var(--line);font-weight:900;color:var(--blue)}
 .option.sel .letter{background:var(--blue);color:#fff;border-color:var(--blue)}
 .numeric{display:grid;gap:16px}.numeric label{font-weight:800}.numeric input{margin-top:8px}
-.actions{display:flex;justify-content:space-between;gap:12px;margin-top:28px}
+.actions{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
 .actions .primary{min-width:170px}
 .result{text-align:center;padding:10px 0}
 .ring{width:190px;height:190px;margin:8px auto 20px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) calc(var(--p)*1%),#e6edf5 0);position:relative}
@@ -54,6 +54,7 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(23,92,211,.12);ba
 .board{text-align:right;margin-top:26px}
 .row{display:flex;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;margin:9px 0;background:#fbfdff}
 .rank{font-weight:900;color:var(--blue)}
+.hero.compact{padding:14px 20px}.hero.compact h1{font-size:25px;margin:8px 0 0}.hero.compact p,.hero.compact .stats{display:none}
 @media(max-width:640px){.shell{padding:14px 10px 28px}.hero,.card{padding:22px;border-radius:22px}.actions{flex-direction:column-reverse}.actions .btn{width:100%}.stat{flex:1;min-width:92px}}
 </style>
 </head>
@@ -96,6 +97,7 @@ document.getElementById('n').addEventListener('keydown',e=>{if(e.key==='Enter')b
 function begin(){
 name=document.getElementById('n').value.trim();
 if(!name){alert('اكتب اسمك الأول');return}
+document.querySelector('.hero').classList.add('compact');
 timer=setInterval(()=>{seconds--;const c=document.getElementById('clock');if(c){c.textContent=clockText();c.classList.toggle('warn',seconds<=60)}if(seconds<=0)finish()},1000);
 draw();
 }
