@@ -1,4 +1,77 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اختبار مهارات البيع وخدمة العملاء</title><style>body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;color:#17202a}.wrap{max-width:760px;margin:auto;padding:20px}.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 4px 20px #0002}button{background:#111;color:#fff;border:0;border-radius:12px;padding:13px 20px;font-size:17px;cursor:pointer}input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #bbb;border-radius:12px;font-size:17px}.opt{display:block;background:#f7f7f7;border:1px solid #ddd;border-radius:12px;padding:13px;margin:9px 0;cursor:pointer}.opt.sel{border-color:#111;background:#eef3ff}.top{display:flex;justify-content:space-between;font-weight:bold}.muted{color:#666}.result{font-size:24px;font-weight:bold}</style></head><body><div class="wrap"><div class="card" id="app"></div></div><script>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار مهارات البيع وخدمة العملاء</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#101828;--muted:#667085;--blue:#175cd3;--cyan:#12b5cb;--gold:#f6b73c;--line:#dbe4ef;--bad:#d92d20}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 0,#d7ecff 0,transparent 34%),radial-gradient(circle at 95% 15%,#ffe8b8 0,transparent 28%),linear-gradient(145deg,#eaf1f8,#f8fafc 55%,#edf6f7);min-height:100vh}
+.shell{width:min(920px,100%);margin:0 auto;padding:28px 18px 44px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b1f3a,#123f73 58%,#087f8c);color:#fff;border-radius:28px;padding:34px;box-shadow:0 22px 55px rgba(16,42,80,.22)}
+.hero:after{content:"";position:absolute;width:320px;height:320px;border:52px solid rgba(255,255,255,.08);border-radius:50%;left:-120px;top:-150px}
+.eyebrow{position:relative;z-index:1;display:inline-flex;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);padding:7px 12px;border-radius:999px;font-size:14px;font-weight:700}
+h1{position:relative;z-index:1;margin:18px 0 10px;font-size:clamp(30px,6vw,52px);line-height:1.2}
+.hero p{position:relative;z-index:1;margin:0;color:#dbeafe;font-size:18px;line-height:1.8;max-width:680px}
+.stats{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 16px;min-width:128px}
+.stat b{display:block;font-size:24px}.stat span{color:#dbeafe;font-size:14px}
+.card{background:#fff;border:1px solid rgba(219,228,239,.9);border-radius:26px;padding:30px;margin-top:22px;box-shadow:0 18px 45px rgba(16,42,80,.12)}
+label.field{display:block;font-weight:800;margin-bottom:10px}
+input{width:100%;border:2px solid var(--line);border-radius:16px;padding:16px 18px;font-size:18px;outline:none;transition:.2s;background:#fbfdff}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(23,92,211,.12);background:#fff}
+.btn{border:0;border-radius:16px;padding:15px 24px;font-size:17px;font-weight:800;cursor:pointer;transition:.2s}
+.btn.primary{background:linear-gradient(135deg,var(--blue),#087f8c);color:#fff;box-shadow:0 12px 24px rgba(23,92,211,.24)}
+.btn.primary:hover{transform:translateY(-1px)}
+.btn.ghost{background:#eef3f8;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.start{width:100%;margin-top:18px}
+.note{color:var(--muted);line-height:1.8;margin:16px 0 0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.person{font-weight:800}.person span{color:var(--muted);font-weight:600}
+.clock{direction:ltr;background:#101828;color:#fff;border-radius:999px;padding:9px 16px;font-size:20px;font-weight:900;letter-spacing:1px}
+.clock.warn{background:var(--bad)}
+.progress{height:12px;background:#e6edf5;border-radius:999px;overflow:hidden;margin:22px 0 10px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--gold));border-radius:999px;transition:width .35s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-weight:700}
+.question{font-size:clamp(23px,4vw,34px);line-height:1.55;margin:28px 0 22px}
+.options{display:grid;gap:13px}
+.option{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:#f8fafc;border:2px solid var(--line);border-radius:18px;padding:17px;font-size:18px;line-height:1.6;cursor:pointer;transition:.18s;color:var(--ink)}
+.option:hover{border-color:#9ec5fe;background:#f2f7ff;transform:translateY(-1px)}
+.option.sel{border-color:var(--blue);background:#eaf2ff;box-shadow:0 10px 24px rgba(23,92,211,.13)}
+.letter{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#fff;border:1px solid var(--line);font-weight:900;color:var(--blue)}
+.option.sel .letter{background:var(--blue);color:#fff;border-color:var(--blue)}
+.numeric{display:grid;gap:16px}.numeric label{font-weight:800}.numeric input{margin-top:8px}
+.actions{display:flex;justify-content:space-between;gap:12px;margin-top:28px}
+.actions .primary{min-width:170px}
+.result{text-align:center;padding:10px 0}
+.ring{width:190px;height:190px;margin:8px auto 20px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) calc(var(--p)*1%),#e6edf5 0);position:relative}
+.ring:before{content:"";position:absolute;inset:16px;background:#fff;border-radius:50%}
+.ring div{position:relative}.ring b{display:block;font-size:46px}.ring span{color:var(--muted);font-weight:700}
+.result h2{font-size:34px;margin:8px 0}.result p{color:var(--muted);font-size:18px;line-height:1.8}
+.shot{background:#fff7e6;border:1px solid #f5d48a;color:#7a4b00;border-radius:16px;padding:15px;font-weight:800;margin:22px auto;max-width:560px}
+.board{text-align:right;margin-top:26px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;margin:9px 0;background:#fbfdff}
+.rank{font-weight:900;color:var(--blue)}
+@media(max-width:640px){.shell{padding:14px 10px 28px}.hero,.card{padding:22px;border-radius:22px}.actions{flex-direction:column-reverse}.actions .btn{width:100%}.stat{flex:1;min-width:92px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<section class="hero">
+<div class="eyebrow">🏆 مسابقة الفريق</div>
+<h1>اختبار مهارات البيع وخدمة العملاء</h1>
+<p>اختبر خبرتك في التعامل مع العميل، خطوات البيع، وإكمال الإطلالة. ركّز، وخلّي أعلى درجة من نصيبك.</p>
+<div class="stats">
+<div class="stat"><b>11</b><span>سؤال</span></div>
+<div class="stat"><b>55</b><span>درجة</span></div>
+<div class="stat"><b>10</b><span>دقائق</span></div>
+</div>
+</section>
+<section class="card" id="app"></section>
+</main>
+<script>
 const Q=[
 ["من أهم دلائل الاهتمام بالعميل أثناء دخوله المحل، الحفاظ على التواصل معه.",["صح","خطأ"],0],
 ["الترحيب بالعميل، وهي خطوة الـ Greeting، تُعد من خطوات ماذا؟",["Connect","Engage","Close","Fitting"],0],
@@ -12,12 +85,74 @@ const Q=[
 ["ما هو تارجت شهر 2026-11 شامل الضريبة؟ واذكر النسبة المئوية للتحقيق.",["التارجت شامل الضريبة (جنيه)","نسبة التحقيق ٪"],[1480000,76]],
 ["اذكر إجمالي UPT لشهر 2026-11.",["UPT"],[1.6]]
 ];
-let name="",i=0,answers=[],seconds=600,timer;
+let name="",i=0,answers=[],seconds=600,timer=null,done=false;
 const app=document.getElementById('app');
-function start(){app.innerHTML=`<h1>اختبار مهارات البيع وخدمة العملاء</h1><p>11 سؤال في 10 دقائق. اكتب اسمك وابدأ.</p><input id="n" placeholder="اسم الموظف"><br><br><button onclick="begin()">ابدأ الاختبار</button>`}
-function begin(){name=document.getElementById('n').value.trim();if(!name)return alert('اكتب اسمك');timer=setInterval(()=>{seconds--;if(seconds<=0)finish();else draw()},1000);draw()}
-function draw(){if(i>=Q.length)return finish();let q=Q[i],m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');let body=q[2].length&&Array.isArray(q[2])?q[1].map((x,j)=>`<label>${x}<input id="f${j}" type="number" step="any"></label><br>`).join(''):q[1].map((x,j)=>`<label class="opt ${answers[i]===j?'sel':''}" onclick="answers[${i}]=${j};draw()">${x}</label>`).join('');app.innerHTML=`<div class="top"><span>${name}</span><span>${m}:${s}</span></div><p class="muted">سؤال ${i+1} من ${Q.length}</p><h2>${q[0]}</h2>${body}<br><button onclick="next()">${i===Q.length-1?'تسليم':'التالي'}</button>`}
-function next(){let q=Q[i];if(Array.isArray(q[2]))answers[i]=q[1].map((_,j)=>Number(document.getElementById('f'+j).value));i++;draw()}
-function finish(){clearInterval(timer);let score=0;Q.forEach((q,j)=>{if(Array.isArray(q[2])){let ok=q[2].every((v,k)=>Math.abs((answers[j]?.[k]||0)-v)<=(k===1?1:.05));if(ok)score+=5}else if(answers[j]===q[2])score+=5});let all=JSON.parse(localStorage.getItem('salesTestResults')||'[]');all.push({name,score,date:new Date().toISOString()});all.sort((a,b)=>b.score-a.score);localStorage.setItem('salesTestResults',JSON.stringify(all));app.innerHTML=`<h1>النتيجة</h1><p class="result">${name}: ${score} من 55</p><h2>الترتيب على هذا الجهاز</h2>${all.map((x,j)=>`<p>${j+1}. ${x.name} — ${x.score}</p>`).join('')}`}
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clockText=()=>String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+function start(){
+app.innerHTML=`<label class="field" for="n">اسم الموظف</label><input id="n" placeholder="اكتب اسمك هنا" autocomplete="name"><button class="btn primary start" onclick="begin()">ابدأ المسابقة ←</button><p class="note">بمجرد الضغط على البدء هيشتغل المؤقّت. عند انتهاء الوقت هيتم تسليم الإجابات تلقائيًا.</p>`;
+document.getElementById('n').addEventListener('keydown',e=>{if(e.key==='Enter')begin()});
+}
+function begin(){
+name=document.getElementById('n').value.trim();
+if(!name){alert('اكتب اسمك الأول');return}
+timer=setInterval(()=>{seconds--;const c=document.getElementById('clock');if(c){c.textContent=clockText();c.classList.toggle('warn',seconds<=60)}if(seconds<=0)finish()},1000);
+draw();
+}
+function draw(){
+const q=Q[i],numeric=Array.isArray(q[2]);
+const body=numeric
+?`<div class="numeric">${q[1].map((x,j)=>`<label>${x}<input id="f${j}" type="number" step="any" inputmode="decimal" value="${answers[i]?.[j]??''}" placeholder="اكتب الرقم"></label>`).join('')}</div>`
+:`<div class="options">${q[1].map((x,j)=>`<button class="option ${answers[i]===j?'sel':''}" onclick="choose(${j})"><span class="letter">${['أ','ب','ج','د'][j]}</span><span>${x}</span></button>`).join('')}</div>`;
+app.innerHTML=`
+<div class="topbar"><div class="person">👤 ${esc(name)} <span>• بالتوفيق</span></div><div class="clock ${seconds<=60?'warn':''}" id="clock">${clockText()}</div></div>
+<div class="progress"><i style="width:${((i+1)/Q.length)*100}%"></i></div>
+<div class="meta"><span>السؤال ${i+1} من ${Q.length}</span><span>${Math.round(((i+1)/Q.length)*100)}٪</span></div>
+<h2 class="question">${q[0]}</h2>${body}
+<div class="actions">
+<button class="btn ghost" onclick="back()" ${i===0?'disabled':''}>السابق</button>
+<button class="btn primary" onclick="next()">${i===Q.length-1?'تسليم الإجابات ✓':'السؤال التالي ←'}</button>
+</div>`;
+}
+function choose(j){answers[i]=j;draw()}
+function saveNumeric(){
+const q=Q[i];
+if(Array.isArray(q[2])&&document.getElementById('f0'))answers[i]=q[1].map((_,j)=>document.getElementById('f'+j).value===''?null:Number(document.getElementById('f'+j).value));
+}
+function valid(){
+saveNumeric();
+return Array.isArray(Q[i][2])?answers[i]?.every(v=>v!==null&&!Number.isNaN(v)):answers[i]!==undefined;
+}
+function back(){saveNumeric();if(i>0){i--;draw()}}
+function next(){
+if(!valid()){alert('جاوب على السؤال الأول');return}
+if(i===Q.length-1)finish();else{i++;draw()}
+}
+function finish(){
+if(done)return;done=true;clearInterval(timer);saveNumeric();
+let score=0;
+Q.forEach((q,j)=>{
+if(Array.isArray(q[2])){
+const ok=q[2].every((v,k)=>Math.abs((answers[j]?.[k]??-999999)-v)<=(j===9&&k===1?1:.05));
+if(ok)score+=5;
+}else if(answers[j]===q[2])score+=5;
+});
+const pct=Math.round(score/55*100);
+let all=[];
+try{all=JSON.parse(localStorage.getItem('salesTestResults')||'[]')}catch(e){}
+all.push({name,score,date:new Date().toISOString()});
+all.sort((a,b)=>b.score-a.score);
+try{localStorage.setItem('salesTestResults',JSON.stringify(all))}catch(e){}
+const msg=pct>=90?'أداء ممتاز، انت من نجوم الفريق 🌟':pct>=70?'أداء قوي جدًا، قربت من القمة 💪':pct>=50?'محاولة كويسة، والجولة الجاية أفضل 👏':'بداية للتعلم، راجع النقاط وحاول تاني 🚀';
+app.innerHTML=`<div class="result">
+<div class="ring" style="--p:${pct}"><div><b>${score}</b><span>من 55 درجة</span></div></div>
+<h2>${esc(name)}</h2><p>${msg}<br>نتيجتك: <b>${pct}٪</b></p>
+<div class="shot">📸 صوّر النتيجة دي وابعتها لمديرك</div>
+<div class="board"><h3>🏅 الترتيب على هذا الجهاز</h3>${all.slice(0,10).map((x,j)=>`<div class="row"><span><span class="rank">#${j+1}</span> ${esc(x.name)}</span><b>${x.score} / 55</b></div>`).join('')}</div>
+</div>`;
+window.scrollTo({top:0,behavior:'smooth'});
+}
 start();
-</script></body></html>
+</script>
+</body>
+</html>
