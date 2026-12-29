@@ -110,8 +110,7 @@ function esc(s){return String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;'
 function start() {
   app.innerHTML = '<label>اسم الموظف</label>' +
     '<input type="text" id="n" placeholder="اكتب اسمك هنا" autocomplete="off">' +
-    '<button onclick="begin()">▶ ابدأ الاختبار</button>' +
-    '<button class="ghost" onclick="location.href=\'admin.html\'">⚙ إدارة الاختبار والنتائج</button>';
+    '<button onclick="begin()">▶ ابدأ الاختبار</button>';
 }
 function begin() {
   name = document.getElementById('n').value.trim();
