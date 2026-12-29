@@ -4,20 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ADICCA — إدارة الاختبار والنتائج</title>
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="theme-color" content="#062a5e">
 <style>
-*{box-sizing:border-box}body{font-family:Arial,Tahoma,sans-serif;background:#eaf1fb;margin:0;color:#12233d}
+*{box-sizing:border-box}
+body{font-family:Arial,Tahoma,sans-serif;background:linear-gradient(180deg,#041e42,#062a5e 45%,#0a3a7a);margin:0;color:#fff;min-height:100vh}
 .wrap{max-width:760px;margin:auto;padding:14px}
-.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 20px #0b3d9122;margin-bottom:12px}
-h1{color:#0b3d91;font-size:22px}h2{color:#0b3d91;font-size:18px}
-button{background:#0b3d91;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:16px;cursor:pointer;margin:4px 2px}
-button.danger{background:#b00020}button.ghost{background:#dbe9ff;color:#0b3d91}
-input[type=password],input[type=text],input[type=number],select{width:100%;padding:11px;border:1px solid #b9c8e2;border-radius:10px;font-size:16px;margin:4px 0 10px;background:#fff}
-label{font-weight:bold;font-size:14px;color:#33507a}
-.qbox{border:1.5px solid #cfdef5;border-radius:14px;padding:14px;margin:12px 0;background:#f8fbff}
-.qbox h3{margin:0 0 8px;color:#0b3d91;font-size:16px}
+.card{background:#0a2f63;border:1px solid #ffffff22;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 6px 22px #00000044}
+h1{font-size:22px}h2{font-size:19px}
+button{background:linear-gradient(135deg,#0b7bff,#19a7ff);color:#fff;border:0;border-radius:14px;padding:13px 20px;font-size:16px;font-weight:bold;cursor:pointer;margin:4px 2px}
+button.danger{background:#8f1d2c}button.ghost{background:#123a6e;border:1px solid #ffffff33}
+input[type=password],input[type=text],input[type=number],select{width:100%;padding:13px;border:1.5px solid #ffffff44;border-radius:12px;font-size:16px;margin:4px 0 10px;background:#082750;color:#fff}
+input::placeholder{color:#bcd6f5}
+label{font-weight:bold;font-size:14px;color:#bcd6f5}
+.qbox{border:1.5px solid #ffffff2b;border-radius:16px;padding:14px;margin:12px 0;background:#0d3468}
+.qbox h3{margin:0 0 8px;font-size:16px}
+.pts{display:inline-block;background:#ffffff26;border-radius:10px;padding:4px 12px;font-size:13px;font-weight:bold}
+.ans{color:#bcd6f5;font-size:14px;line-height:1.7}
 .row{display:flex;gap:10px}.row>div{flex:1}
-table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dbe4f2;padding:9px;text-align:right}
-.err{color:#b00020;font-weight:bold}.ok{color:#0a7a33;font-weight:bold}.muted{color:#5a6b84;font-size:14px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ffffff26;padding:9px;text-align:right}
+.err{color:#ffb3b3;font-weight:bold}.ok{color:#8ff0b3;font-weight:bold}.muted{color:#bcd6f5;font-size:14px}
 </style>
 </head>
 <body>
@@ -96,10 +102,21 @@ async function loadQuiz() {
   document.getElementById('quizDuration').value = quiz.durationMinutes || 10;
   renderQuestions();
 }
+function answerText(q) {
+  if (q.type === 'numeric') {
+    return q.fields.map(function(f,k){ return esc(f) + ': ' + esc(q.answer[k]); }).join(' · ');
+  }
+  return esc(q.options[q.answer]);
+}
 function renderQuestions() {
   const box = document.getElementById('questions');
   box.innerHTML = quiz.questions.map(function(q, i) {
-    let h = '<div class="qbox"><h3>سؤال ' + (i+1) + ' — ' + (q.type === 'numeric' ? 'رقمي' : 'اختيار من متعدد') + '</h3>';
+    let h = '<div class="qbox">';
+    h += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">' +
+      '<h3>' + (i+1) + '. ' + esc(q.text) + '</h3><span class="pts">' + q.points + ' درجات</span></div>';
+    h += '<p class="ans">الإجابة الصحيحة: ' + answerText(q) + '</p>';
+    h += '<button class="ghost" onclick="toggleEdit(' + i + ')">تعديل السؤال ' + (i+1) + '</button>';
+    h += '<div id="edit' + i + '" style="display:none;margin-top:10px">';
     h += '<label>نص السؤال</label><input type="text" id="qtext' + i + '" value="' + esc(q.text) + '">';
     if (q.type === 'numeric') {
       (q.fields || []).forEach(function(f, k) {
@@ -120,9 +137,13 @@ function renderQuestions() {
     h += '<div class="row"><div><label>الدرجات</label>' +
       '<input type="number" step="any" min="0" id="qpoints' + i + '" value="' + esc(q.points) + '"></div>' +
       '<div style="align-self:end"><button class="danger" onclick="deleteQuestion(' + i + ')">حذف السؤال</button></div></div>';
-    h += '</div>';
+    h += '</div></div>';
     return h;
   }).join('');
+}
+function toggleEdit(i) {
+  const el = document.getElementById('edit' + i);
+  el.style.display = el.style.display === 'none' ? '' : 'none';
 }
 function collectQuiz() {
   const out = {
