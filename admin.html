@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADICCA — إدارة الاختبار والنتائج</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,Tahoma,sans-serif;background:#eaf1fb;margin:0;color:#12233d}
+.wrap{max-width:760px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 20px #0b3d9122;margin-bottom:12px}
+h1{color:#0b3d91;font-size:22px}h2{color:#0b3d91;font-size:18px}
+button{background:#0b3d91;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:16px;cursor:pointer;margin:4px 0}
+button.danger{background:#b00020}
+input[type=password]{width:100%;padding:13px;border:1px solid #b9c8e2;border-radius:12px;font-size:17px;margin:6px 0 12px}
+textarea{width:100%;min-height:340px;padding:12px;border:1px solid #b9c8e2;border-radius:12px;font-size:13px;direction:ltr;text-align:left;font-family:monospace}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dbe4f2;padding:9px;text-align:right}
+.err{color:#b00020;font-weight:bold}.ok{color:#0a7a33;font-weight:bold}.muted{color:#5a6b84;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>إدارة الاختبار والنتائج — ADICCA</h1>
+    <p class="muted">الصفحة دي للإدارة بس. ادخل كلمة سر الإدارة اللي حددتها عند إعداد الخادم.</p>
+    <input type="password" id="token" placeholder="كلمة سر الإدارة" autocomplete="off">
+    <button onclick="login()">دخول</button>
+    <p id="msg"></p>
+  </div>
+  <div class="card" id="resultsCard" style="display:none">
+    <h2>نتائج الموظفين</h2>
+    <div id="results"></div>
+    <button onclick="loadResults()">تحديث النتائج</button>
+    <button class="danger" onclick="resetResults()">تصفير النتائج (جولة جديدة)</button>
+  </div>
+  <div class="card" id="quizCard" style="display:none">
+    <h2>الأسئلة والإعدادات</h2>
+    <p class="muted">عدّل النص أو الاختيارات أو الإجابة الصحيحة أو الدرجات أو مدة الاختبار، ثم اضغط حفظ ونشر.
+    التعديل يوصل للموظفين أول ما يفتحوا التطبيق، من غير إعادة تثبيت.
+    الإجابة الصحيحة للاختيار من متعدد هي رقم الاختيار بدءًا من صفر (أول اختيار = 0).</p>
+    <textarea id="quizJson" spellcheck="false"></textarea>
+    <button onclick="saveQuiz()">حفظ ونشر الأسئلة</button>
+    <p id="quizMsg"></p>
+  </div>
+</div>
+<script src="config.js"></script>
+<script>
+const API = window.ADICCA_API_BASE;
+let token = sessionStorage.getItem('adiccaAdminToken') || '';
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function api(path, opts) {
+  opts = opts || {};
+  opts.headers = Object.assign({ 'Content-Type': 'application/json', 'X-Admin-Token': token }, opts.headers || {});
+  const r = await fetch(API + path, opts);
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
+async function login() {
+  token = document.getElementById('token').value.trim();
+  const msg = document.getElementById('msg');
+  try {
+    await loadResults();
+    await loadQuiz();
+    sessionStorage.setItem('adiccaAdminToken', token);
+    document.getElementById('resultsCard').style.display = '';
+    document.getElementById('quizCard').style.display = '';
+    msg.innerHTML = '<span class="ok">تم الدخول.</span>';
+  } catch (e) {
+    msg.innerHTML = '<span class="err">كلمة السر غير صحيحة أو الخادم غير متاح.</span>';
+  }
+}
+async function loadResults() {
+  const d = await api('/api/admin/results');
+  const el = document.getElementById('results');
+  if (!d.results.length) { el.innerHTML = '<p>لا توجد نتائج بعد.</p>'; return; }
+  el.innerHTML = '<table><tr><th>#</th><th>الاسم</th><th>الدرجة</th><th>الوقت</th></tr>' +
+    d.results.map((r,i) => '<tr><td>' + (i+1) + '</td><td>' + esc(r.name) + '</td><td>' +
+      r.score + ' من ' + r.total + '</td><td>' + esc(new Date(r.created_at).toLocaleString('ar-EG')) + '</td></tr>').join('') +
+    '</table>';
+}
+async function resetResults() {
+  if (!confirm('تصفير كل النتائج وبدء جولة جديدة؟')) return;
+  await api('/api/admin/results', { method: 'DELETE' });
+  await loadResults();
+}
+async function loadQuiz() {
+  const q = await api('/api/admin/quiz');
+  document.getElementById('quizJson').value = JSON.stringify(q, null, 2);
+}
+async function saveQuiz() {
+  const msg = document.getElementById('quizMsg');
+  let q;
+  try { q = JSON.parse(document.getElementById('quizJson').value); }
+  catch (e) { msg.innerHTML = '<span class="err">النص غير سليم. راجع الأقواس والفواصل.</span>'; return; }
+  try {
+    const d = await api('/api/admin/quiz', { method: 'PUT', body: JSON.stringify(q) });
+    msg.innerHTML = '<span class="ok">تم الحفظ والنشر: ' + d.questions + ' سؤال.</span>';
+  } catch (e) {
+    msg.innerHTML = '<span class="err">تعذر الحفظ. تأكد إن كل سؤال فيه نص ودرجات وإجابة صحيحة.</span>';
+  }
+}
+if (token) { document.getElementById('token').value = token; login(); }
+</script>
+</body>
+</html>
