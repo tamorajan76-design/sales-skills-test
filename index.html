@@ -9,33 +9,63 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ADICCA">
-<meta name="theme-color" content="#0b3d91">
-
+<meta name="theme-color" content="#062a5e">
 <style>
-*{box-sizing:border-box}body{font-family:Arial,Tahoma,sans-serif;background:#eaf1fb;margin:0;color:#12233d}
+*{box-sizing:border-box}
+body{font-family:Arial,Tahoma,sans-serif;background:linear-gradient(180deg,#041e42,#062a5e 45%,#0a3a7a);margin:0;color:#fff;min-height:100vh}
 .wrap{max-width:640px;margin:auto;padding:14px}
-.hero{background:linear-gradient(135deg,#0b3d91,#1565d8);color:#fff;border-radius:18px;padding:20px;text-align:center;margin-bottom:12px}
-.hero h1{margin:6px 0 2px;font-size:22px}.hero p{margin:2px 0;opacity:.92;font-size:14px}
-.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 20px #0b3d9122}
-button{background:#0b3d91;color:#fff;border:0;border-radius:12px;padding:13px 22px;font-size:17px;cursor:pointer;width:100%}
+.hero{background:linear-gradient(135deg,#0b5ed7,#1e90ff);border-radius:22px;padding:22px;text-align:center;margin-bottom:14px;box-shadow:0 8px 28px #00000055}
+.hero .brand{display:flex;justify-content:space-between;align-items:flex-start}
+.hero h1{margin:8px 0 4px;font-size:27px;line-height:1.35}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.chip{background:#ffffff2b;border:1px solid #ffffff55;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:bold}
+.hero p{margin:6px 0 0;opacity:.95;font-size:15px;line-height:1.7}
+.card{background:#0a2f63;border:1px solid #ffffff22;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 6px 22px #00000044}
+button{background:linear-gradient(135deg,#0b7bff,#19a7ff);color:#fff;border:0;border-radius:14px;padding:15px 22px;font-size:18px;font-weight:bold;cursor:pointer;width:100%;margin:6px 0}
+button.ghost{background:#123a6e;border:1px solid #ffffff33}
 button:disabled{opacity:.55}
-input[type=text],input[type=number]{width:100%;padding:13px;border:1px solid #b9c8e2;border-radius:12px;font-size:17px;margin:6px 0 12px}
-.opt{display:block;background:#f4f8ff;border:1.5px solid #cfdef5;border-radius:12px;padding:13px;margin:9px 0;cursor:pointer;font-size:16px}
-.opt.sel{border-color:#0b3d91;background:#dbe9ff;font-weight:bold}
-.top{display:flex;justify-content:space-between;font-weight:bold;font-size:15px}
-#timer{color:#0b3d91;font-variant-numeric:tabular-nums}
-.muted{color:#5a6b84;font-size:14px}.result{font-size:26px;font-weight:bold;color:#0b3d91;text-align:center}
-.err{color:#b00020;font-weight:bold}
+input[type=text],input[type=number]{width:100%;padding:15px;border:1.5px solid #ffffff44;border-radius:14px;font-size:17px;margin:6px 0 12px;background:#082750;color:#fff}
+input::placeholder{color:#bcd6f5}
+label{font-weight:bold}
+.opt{display:block;background:#0d3468;border:1.5px solid #ffffff33;border-radius:14px;padding:15px;margin:10px 0;cursor:pointer;font-size:16px}
+.opt.sel{border-color:#19a7ff;background:#0b4a8f;font-weight:bold}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:15px;gap:10px}
+#timer{background:linear-gradient(135deg,#0b7bff,#19a7ff);border-radius:12px;padding:8px 16px;font-size:19px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#ffffff26;border-radius:99px;margin:14px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#19a7ff,#6fd3ff);border-radius:99px;transition:width .3s}
+.qnum{font-size:44px;font-weight:bold;color:#ffffff38;line-height:1}
+.pts{display:inline-block;background:#ffffff26;border-radius:10px;padding:4px 12px;font-size:14px;font-weight:bold}
+.nums{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.nums button{width:46px;height:46px;border-radius:50%;padding:0;font-size:16px;background:transparent;border:2px solid #19a7ff;color:#bfe6ff}
+.nums button.cur{background:linear-gradient(135deg,#0b7bff,#19a7ff);color:#fff}
+.nums button.done{border-color:#19a7ff;background:#0b4a8f;color:#fff}
+.nav{display:flex;gap:10px}.nav button{flex:2}.nav button.ghost{flex:1}
+.muted{color:#bcd6f5;font-size:14px}
+.result{font-size:28px;font-weight:bold;text-align:center}
+.err{color:#ffb3b3;font-weight:bold}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ffffff26;padding:9px;text-align:right}
+h2{margin:8px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hero">
-    <svg width="54" height="54" viewBox="0 0 100 100" aria-hidden="true"><g fill="#fff"><path d="M50 6 C59 24 62 40 60 58 C58 70 54 78 50 82 C46 78 42 70 40 58 C38 40 41 24 50 6 Z"/><path d="M12 34 C30 38 43 46 52 58 C58 67 60 75 59 82 C50 82 38 76 29 65 C20 55 14 45 12 34 Z"/><path d="M88 34 C70 38 57 46 48 58 C42 67 40 75 41 82 C50 82 62 76 71 65 C80 55 86 45 88 34 Z"/><rect x="18" y="86" width="64" height="5" rx="2.5"/><rect x="18" y="93" width="64" height="5" rx="2.5"/></g></svg>
-    <h1>اختبار مهارات البيع وخدمة العملاء</h1>
-    <p>ADICCA</p>
+    <div class="brand">
+      <span style="font-weight:bold">🏆 مسابقة الفريق</span>
+      <span>
+        <svg width="62" height="62" viewBox="0 0 100 100" aria-hidden="true"><g fill="#fff"><path d="M50 6 C59 24 62 40 60 58 C58 70 54 78 50 82 C46 78 42 70 40 58 C38 40 41 24 50 6 Z"/><path d="M12 34 C30 38 43 46 52 58 C58 67 60 75 59 82 C50 82 38 76 29 65 C20 55 14 45 12 34 Z"/><path d="M88 34 C70 38 57 46 48 58 C42 67 40 75 41 82 C50 82 62 76 71 65 C80 55 86 45 88 34 Z"/><rect x="18" y="86" width="64" height="5" rx="2.5"/><rect x="18" y="93" width="64" height="5" rx="2.5"/></g></svg>
+        <div style="font-weight:bold;letter-spacing:1px">adidas</div>
+      </span>
+    </div>
+    <h1>اختبار مهارات البيع<br>وخدمة العملاء</h1>
+    <div class="chips" id="chips"></div>
+    <p>جاوب على كل الأسئلة قبل ما الوقت يخلص، ونتيجتك وترتيبك بين زمايلك هيظهروا على طول بعد التسليم. عند التساوي في الدرجات، الأسرع يكسب.</p>
   </div>
   <div class="card" id="app"><p>جارٍ التحميل…</p></div>
+  <div class="card" id="boardCard" style="display:none">
+    <h2>🏅 ترتيب الموظفين</h2>
+    <div id="board"></div>
+  </div>
 </div>
 <script src="config.js"></script>
 <script>
@@ -49,50 +79,92 @@ async function load() {
     if (!r.ok) throw new Error('load');
     quiz = await r.json();
     answers = quiz.questions.map(q => q.type === 'numeric' ? q.fields.map(() => '') : null);
+    const total = quiz.questions.reduce((s,q)=>s+q.points,0);
+    document.getElementById('chips').innerHTML =
+      '<span class="chip">' + quiz.questions.length + ' سؤال</span>' +
+      '<span class="chip">' + total + ' درجة</span>' +
+      '<span class="chip">⏱ ' + quiz.durationMinutes + ' دقائق</span>';
     start();
+    loadBoard();
   } catch (e) {
     app.innerHTML = '<p class="err">تعذر تحميل الاختبار. تأكد من الإنترنت وحاول مرة أخرى.</p><button onclick="load()">حاول مرة أخرى</button>';
   }
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadBoard() {
+  try {
+    const r = await fetch(API + '/api/leaderboard', { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    const card = document.getElementById('boardCard');
+    const el = document.getElementById('board');
+    card.style.display = '';
+    if (!d.results.length) {
+      el.innerHTML = '<p class="muted">لسه محدش حل الاختبار. كن أول واحد على لوحة الترتيب!</p>';
+      return;
+    }
+    el.innerHTML = '<table><tr><th>الترتيب</th><th>الاسم</th><th>الدرجة</th></tr>' +
+      d.results.map((x,k) => '<tr><td>' + (k+1) + '</td><td>' + esc(x.name) + '</td><td>' +
+        x.score + ' من ' + x.total + '</td></tr>').join('') + '</table>';
+  } catch (e) { /* leaderboard is optional */ }
+}
+function esc(s){return String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function start() {
-  const total = quiz.questions.reduce((s,q)=>s+q.points,0);
-  app.innerHTML = '<p>' + quiz.questions.length + ' سؤال في ' + quiz.durationMinutes +
-    ' دقائق، والمجموع ' + total + ' درجة. اكتب اسمك وابدأ.</p>' +
-    '<input type="text" id="n" placeholder="اسم الموظف" autocomplete="off">' +
-    '<button onclick="begin()">ابدأ الاختبار</button>';
+  app.innerHTML = '<label>اسم الموظف</label>' +
+    '<input type="text" id="n" placeholder="اكتب اسمك هنا" autocomplete="off">' +
+    '<button onclick="begin()">▶ ابدأ الاختبار</button>' +
+    '<button class="ghost" onclick="location.href=\'admin.html\'">⚙ إدارة الاختبار والنتائج</button>';
 }
 function begin() {
   name = document.getElementById('n').value.trim();
   if (!name) { alert('اكتب اسمك'); return; }
   seconds = quiz.durationMinutes * 60;
   i = 0;
+  document.getElementById('boardCard').style.display = 'none';
   draw();
   // The timer only updates the clock text. It never redraws the question,
   // so typed numeric answers are never cleared.
   timer = setInterval(() => {
     seconds--;
     const t = document.getElementById('timer');
-    if (t) t.textContent = fmt();
+    if (t) t.textContent = fmt() + ' ⏱';
     if (seconds <= 0) finish();
   }, 1000);
 }
 function fmt(){return String(Math.floor(Math.max(seconds,0)/60)).padStart(2,'0')+':'+String(Math.max(seconds,0)%60).padStart(2,'0')}
+function answeredCount() {
+  return answers.filter((a,k) => quiz.questions[k].type === 'numeric'
+    ? a.some(v => v !== '' && v !== null)
+    : a !== null).length;
+}
 function draw() {
   const q = quiz.questions[i];
   let body = '';
   if (q.type === 'numeric') {
     body = q.fields.map((f,j) =>
       '<label>' + esc(f) + '<input type="number" step="any" inputmode="decimal" id="f'+j+
-      '" value="' + esc(answers[i][j]) + '"></label>').join('');
+      '" placeholder="اكتب الرقم" value="' + esc(answers[i][j]) + '"></label>').join('');
   } else {
     body = q.options.map((o,j) =>
       '<label class="opt' + (answers[i]===j?' sel':'') + '" onclick="pick('+j+')">' + esc(o) + '</label>').join('');
   }
-  app.innerHTML = '<div class="top"><span>' + esc(name) + '</span><span id="timer">' + fmt() + '</span></div>' +
-    '<p class="muted">سؤال ' + (i+1) + ' من ' + quiz.questions.length + ' — ' + q.points + ' درجات</p>' +
-    '<h2 style="font-size:19px">' + esc(q.text) + '</h2>' + body +
-    '<button onclick="next()">' + (i === quiz.questions.length-1 ? 'تسليم' : 'التالي') + '</button>';
+  const nums = quiz.questions.map((_,k) => {
+    const done = quiz.questions[k].type === 'numeric'
+      ? answers[k].some(v => v !== '' && v !== null)
+      : answers[k] !== null;
+    return '<button class="' + (k===i?'cur':(done?'done':'')) + '" onclick="goTo('+k+')">' + (k+1) + '</button>';
+  }).join('');
+  const last = i === quiz.questions.length - 1;
+  app.innerHTML =
+    '<div class="top"><span id="timer">' + fmt() + ' ⏱</span>' +
+    '<span>' + esc(name) + ' · أجبت عن ' + answeredCount() + ' من ' + quiz.questions.length + '</span></div>' +
+    '<div class="bar"><i style="width:' + Math.round(answeredCount()/quiz.questions.length*100) + '%"></i></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center">' +
+    '<span class="qnum">' + (i+1) + '</span><span class="pts">' + q.points + ' درجات</span></div>' +
+    '<h2 style="font-size:20px;line-height:1.6">' + esc(q.text) + '</h2>' + body +
+    '<div class="nums">' + nums + '</div>' +
+    '<div class="nav">' +
+    (i > 0 ? '<button class="ghost" onclick="prev()">السابق ›</button>' : '') +
+    '<button onclick="next()">' + (last ? '📋 مراجعة وتسليم' : 'التالي') + '</button></div>';
 }
 function pick(j){ answers[i] = j; draw(); }
 function saveNumeric() {
@@ -104,9 +176,19 @@ function saveNumeric() {
     });
   }
 }
+function goTo(k){ saveNumeric(); i = k; draw(); }
+function prev(){ saveNumeric(); if (i > 0) { i--; draw(); } }
 function next() {
   saveNumeric();
-  if (i < quiz.questions.length - 1) { i++; draw(); } else finish();
+  if (i < quiz.questions.length - 1) { i++; draw(); } else review();
+}
+function review() {
+  const left = quiz.questions.length - answeredCount();
+  app.innerHTML = '<h2 style="text-align:center">مراجعة قبل التسليم</h2>' +
+    '<p style="text-align:center">أجبت عن ' + answeredCount() + ' من ' + quiz.questions.length + ' سؤال.' +
+    (left ? ' لسه فيه ' + left + ' سؤال من غير إجابة.' : ' كل الأسئلة متجاوبة.') + '</p>' +
+    '<div class="nav"><button class="ghost" onclick="draw()">رجوع للأسئلة</button>' +
+    '<button onclick="finish()">تسليم نهائي</button></div>';
 }
 async function finish() {
   if (submitted) return;
@@ -125,6 +207,7 @@ async function finish() {
     app.innerHTML = '<h2 style="text-align:center">النتيجة</h2>' +
       '<p class="result">' + esc(d.name) + ': ' + d.score + ' من ' + d.total + '</p>' +
       '<p style="text-align:center">ترتيبك: ' + d.rank + ' من ' + d.participants + '</p>';
+    loadBoard();
   } catch (e) {
     submitted = false;
     app.innerHTML = '<p class="err">تعذر تسليم الإجابات. تأكد من الإنترنت واضغط تسليم مرة أخرى.</p>' +
