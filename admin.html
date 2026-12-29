@@ -9,10 +9,13 @@
 .wrap{max-width:760px;margin:auto;padding:14px}
 .card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 20px #0b3d9122;margin-bottom:12px}
 h1{color:#0b3d91;font-size:22px}h2{color:#0b3d91;font-size:18px}
-button{background:#0b3d91;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:16px;cursor:pointer;margin:4px 0}
-button.danger{background:#b00020}
-input[type=password]{width:100%;padding:13px;border:1px solid #b9c8e2;border-radius:12px;font-size:17px;margin:6px 0 12px}
-textarea{width:100%;min-height:340px;padding:12px;border:1px solid #b9c8e2;border-radius:12px;font-size:13px;direction:ltr;text-align:left;font-family:monospace}
+button{background:#0b3d91;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:16px;cursor:pointer;margin:4px 2px}
+button.danger{background:#b00020}button.ghost{background:#dbe9ff;color:#0b3d91}
+input[type=password],input[type=text],input[type=number],select{width:100%;padding:11px;border:1px solid #b9c8e2;border-radius:10px;font-size:16px;margin:4px 0 10px;background:#fff}
+label{font-weight:bold;font-size:14px;color:#33507a}
+.qbox{border:1.5px solid #cfdef5;border-radius:14px;padding:14px;margin:12px 0;background:#f8fbff}
+.qbox h3{margin:0 0 8px;color:#0b3d91;font-size:16px}
+.row{display:flex;gap:10px}.row>div{flex:1}
 table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dbe4f2;padding:9px;text-align:right}
 .err{color:#b00020;font-weight:bold}.ok{color:#0a7a33;font-weight:bold}.muted{color:#5a6b84;font-size:14px}
 </style>
@@ -34,10 +37,13 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dbe4f2;
   </div>
   <div class="card" id="quizCard" style="display:none">
     <h2>الأسئلة والإعدادات</h2>
-    <p class="muted">عدّل النص أو الاختيارات أو الإجابة الصحيحة أو الدرجات أو مدة الاختبار، ثم اضغط حفظ ونشر.
-    التعديل يوصل للموظفين أول ما يفتحوا التطبيق، من غير إعادة تثبيت.
-    الإجابة الصحيحة للاختيار من متعدد هي رقم الاختيار بدءًا من صفر (أول اختيار = 0).</p>
-    <textarea id="quizJson" spellcheck="false"></textarea>
+    <p class="muted">عدّل أي خانة واضغط «حفظ ونشر الأسئلة». التعديل يوصل للموظفين أول ما يفتحوا التطبيق، من غير إعادة تثبيت.</p>
+    <label>عنوان الاختبار</label>
+    <input type="text" id="quizTitle">
+    <label>مدة الاختبار (بالدقائق)</label>
+    <input type="number" id="quizDuration" min="1" max="120">
+    <div id="questions"></div>
+    <button class="ghost" onclick="addQuestion()">+ إضافة سؤال</button>
     <button onclick="saveQuiz()">حفظ ونشر الأسئلة</button>
     <p id="quizMsg"></p>
   </div>
@@ -46,7 +52,8 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dbe4f2;
 <script>
 const API = window.ADICCA_API_BASE;
 let token = sessionStorage.getItem('adiccaAdminToken') || '';
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let quiz = null;
+function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function api(path, opts) {
   opts = opts || {};
   opts.headers = Object.assign({ 'Content-Type': 'application/json', 'X-Admin-Token': token }, opts.headers || {});
@@ -72,7 +79,7 @@ async function loadResults() {
   const d = await api('/api/admin/results');
   const el = document.getElementById('results');
   if (!d.results.length) { el.innerHTML = '<p>لا توجد نتائج بعد.</p>'; return; }
-  el.innerHTML = '<table><tr><th>#</th><th>الاسم</th><th>الدرجة</th><th>الوقت</th></tr>' +
+  el.innerHTML = '<table><tr><th>الترتيب</th><th>الاسم</th><th>الدرجة</th><th>الوقت</th></tr>' +
     d.results.map((r,i) => '<tr><td>' + (i+1) + '</td><td>' + esc(r.name) + '</td><td>' +
       r.score + ' من ' + r.total + '</td><td>' + esc(new Date(r.created_at).toLocaleString('ar-EG')) + '</td></tr>').join('') +
     '</table>';
@@ -83,19 +90,99 @@ async function resetResults() {
   await loadResults();
 }
 async function loadQuiz() {
-  const q = await api('/api/admin/quiz');
-  document.getElementById('quizJson').value = JSON.stringify(q, null, 2);
+  quiz = await api('/api/admin/quiz');
+  document.getElementById('quizTitle').value = quiz.title || '';
+  document.getElementById('quizDuration').value = quiz.durationMinutes || 10;
+  renderQuestions();
+}
+function renderQuestions() {
+  const box = document.getElementById('questions');
+  box.innerHTML = quiz.questions.map(function(q, i) {
+    let h = '<div class="qbox"><h3>سؤال ' + (i+1) + ' — ' + (q.type === 'numeric' ? 'رقمي' : 'اختيار من متعدد') + '</h3>';
+    h += '<label>نص السؤال</label><input type="text" id="qtext' + i + '" value="' + esc(q.text) + '">';
+    if (q.type === 'numeric') {
+      (q.fields || []).forEach(function(f, k) {
+        h += '<div class="row"><div><label>اسم الخانة ' + (k+1) + '</label>' +
+          '<input type="text" id="qfield' + i + '_' + k + '" value="' + esc(f) + '"></div>' +
+          '<div><label>الإجابة الصحيحة</label>' +
+          '<input type="number" step="any" id="qans' + i + '_' + k + '" value="' + esc(q.answer[k]) + '"></div></div>';
+      });
+    } else {
+      (q.options || []).forEach(function(o, k) {
+        h += '<label>اختيار ' + (k+1) + '</label><input type="text" id="qopt' + i + '_' + k + '" value="' + esc(o) + '">';
+      });
+      h += '<label>الإجابة الصحيحة</label><select id="qcorrect' + i + '">' +
+        (q.options || []).map(function(o, k) {
+          return '<option value="' + k + '"' + (k === q.answer ? ' selected' : '') + '>اختيار ' + (k+1) + ': ' + esc(o) + '</option>';
+        }).join('') + '</select>';
+    }
+    h += '<div class="row"><div><label>الدرجات</label>' +
+      '<input type="number" step="any" min="0" id="qpoints' + i + '" value="' + esc(q.points) + '"></div>' +
+      '<div style="align-self:end"><button class="danger" onclick="deleteQuestion(' + i + ')">حذف السؤال</button></div></div>';
+    h += '</div>';
+    return h;
+  }).join('');
+}
+function collectQuiz() {
+  const out = {
+    title: document.getElementById('quizTitle').value.trim(),
+    durationMinutes: Number(document.getElementById('quizDuration').value) || 10,
+    questions: []
+  };
+  quiz.questions.forEach(function(q, i) {
+    const text = document.getElementById('qtext' + i).value.trim();
+    const points = Number(document.getElementById('qpoints' + i).value);
+    if (q.type === 'numeric') {
+      const fields = [], answer = [];
+      (q.fields || []).forEach(function(f, k) {
+        fields.push(document.getElementById('qfield' + i + '_' + k).value.trim());
+        answer.push(Number(document.getElementById('qans' + i + '_' + k).value));
+      });
+      out.questions.push({ type: 'numeric', text: text, fields: fields, answer: answer,
+        tolerance: q.tolerance || answer.map(function(){ return 1000; }), points: points });
+    } else {
+      const options = (q.options || []).map(function(o, k) {
+        return document.getElementById('qopt' + i + '_' + k).value.trim();
+      });
+      out.questions.push({ type: 'mcq', text: text, options: options,
+        answer: Number(document.getElementById('qcorrect' + i).value), points: points });
+    }
+  });
+  return out;
+}
+function addQuestion() {
+  quiz = collectQuiz();
+  quiz.questions.push({ type: 'mcq', text: '', options: ['', '', '', ''], answer: 0, points: 5 });
+  renderQuestions();
+}
+function deleteQuestion(i) {
+  if (!confirm('حذف السؤال رقم ' + (i+1) + '؟')) return;
+  quiz = collectQuiz();
+  quiz.questions.splice(i, 1);
+  renderQuestions();
 }
 async function saveQuiz() {
   const msg = document.getElementById('quizMsg');
-  let q;
-  try { q = JSON.parse(document.getElementById('quizJson').value); }
-  catch (e) { msg.innerHTML = '<span class="err">النص غير سليم. راجع الأقواس والفواصل.</span>'; return; }
+  const q = collectQuiz();
+  for (let i = 0; i < q.questions.length; i++) {
+    const x = q.questions[i];
+    if (!x.text || !(x.points > 0)) {
+      msg.innerHTML = '<span class="err">سؤال ' + (i+1) + ' ناقص نص أو درجات.</span>'; return;
+    }
+    if (x.type === 'mcq' && x.options.some(function(o){ return !o; })) {
+      msg.innerHTML = '<span class="err">سؤال ' + (i+1) + ' فيه اختيار فاضي.</span>'; return;
+    }
+    if (x.type === 'numeric' && x.answer.some(function(a){ return !isFinite(a); })) {
+      msg.innerHTML = '<span class="err">سؤال ' + (i+1) + ' إجابته الرقمية مش سليمة.</span>'; return;
+    }
+  }
   try {
     const d = await api('/api/admin/quiz', { method: 'PUT', body: JSON.stringify(q) });
-    msg.innerHTML = '<span class="ok">تم الحفظ والنشر: ' + d.questions + ' سؤال.</span>';
+    quiz = q;
+    const total = q.questions.reduce(function(s,x){ return s + x.points; }, 0);
+    msg.innerHTML = '<span class="ok">تم الحفظ والنشر: ' + d.questions + ' سؤال، المجموع ' + total + ' درجة.</span>';
   } catch (e) {
-    msg.innerHTML = '<span class="err">تعذر الحفظ. تأكد إن كل سؤال فيه نص ودرجات وإجابة صحيحة.</span>';
+    msg.innerHTML = '<span class="err">تعذر الحفظ. راجع الخانات وحاول مرة أخرى.</span>';
   }
 }
 if (token) { document.getElementById('token').value = token; login(); }
