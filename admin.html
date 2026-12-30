@@ -38,7 +38,9 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ffffff2
   </div>
   <div class="card" id="resultsCard" style="display:none">
     <h2>نتائج الموظفين</h2>
+    <p class="muted">اضغط على اسم أي موظف عشان تشوف إجاباته سؤال سؤال وتعرف أخطأ في إيه.</p>
     <div id="results"></div>
+    <div id="attemptDetail"></div>
     <button onclick="loadResults()">تحديث النتائج</button>
     <button class="danger" onclick="resetResults()">تصفير النتائج (جولة جديدة)</button>
   </div>
@@ -87,9 +89,52 @@ async function loadResults() {
   const el = document.getElementById('results');
   if (!d.results.length) { el.innerHTML = '<p>لا توجد نتائج بعد.</p>'; return; }
   el.innerHTML = '<table><tr><th>الترتيب</th><th>الاسم</th><th>الدرجة</th><th>الوقت</th></tr>' +
-    d.results.map((r,i) => '<tr><td>' + (i+1) + '</td><td>' + esc(r.name) + '</td><td>' +
+    d.results.map((r,i) => '<tr><td>' + (i+1) + '</td><td><button class="ghost" style="padding:6px 12px;font-size:15px" onclick="showAttempt(' + r.id + ')">' + esc(r.name) + '</button></td><td>' +
       r.score + ' من ' + r.total + '</td><td>' + esc(new Date(r.created_at).toLocaleString('ar-EG')) + '</td></tr>').join('') +
     '</table>';
+}
+function employeeAnswerText(q, a) {
+  if (a === undefined || a === null || a === '') return 'لم يجب';
+  if (q.type === 'numeric') {
+    return q.fields.map(function(f,k){
+      const v = Array.isArray(a) ? a[k] : a;
+      return esc(f) + ': ' + esc(v === undefined || v === null || v === '' ? 'لم يجب' : v);
+    }).join(' · ');
+  }
+  return esc(q.options[a] !== undefined ? q.options[a] : 'لم يجب');
+}
+function isCorrect(q, a) {
+  if (q.type === 'mcq') return a === q.answer;
+  if (!Array.isArray(a)) return false;
+  return q.answer.every(function(expected, k){
+    const got = Number(a[k]);
+    const tol = q.tolerance && q.tolerance[k] != null ? q.tolerance[k] : Math.abs(expected) * 0.005;
+    return Number.isFinite(got) && Math.abs(got - expected) <= tol;
+  });
+}
+async function showAttempt(id) {
+  const box = document.getElementById('attemptDetail');
+  box.innerHTML = '<p class="muted">جارٍ تحميل الإجابات…</p>';
+  try {
+    if (!quiz) await loadQuiz();
+    const d = await api('/api/admin/attempt/' + id);
+    let h = '<div class="qbox"><h3>إجابات ' + esc(d.name) + ' — ' + d.score + ' من ' + d.total + '</h3>';
+    quiz.questions.forEach(function(q, i){
+      const a = d.answers ? d.answers[i] : undefined;
+      const ok = isCorrect(q, a);
+      h += '<div style="border-top:1px solid #ffffff26;padding:10px 0">';
+      h += '<p style="margin:0 0 4px"><b>' + (i+1) + '. ' + esc(q.text) + '</b> <span class="pts">' + q.points + ' درجات</span> ' +
+        (ok ? '<span class="ok">صحيحة ✓</span>' : '<span class="err">خاطئة ✗</span>') + '</p>';
+      h += '<p class="ans" style="margin:0">إجابته: ' + employeeAnswerText(q, a) + '</p>';
+      if (!ok) h += '<p class="ans" style="margin:0">الإجابة الصحيحة: ' + answerText(q) + '</p>';
+      h += '</div>';
+    });
+    h += '<button class="ghost" onclick="document.getElementById(\'attemptDetail\').innerHTML=\'\'">إغلاق الإجابات</button></div>';
+    box.innerHTML = h;
+    box.scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    box.innerHTML = '<p class="err">تعذر تحميل الإجابات. حدّث الصفحة وحاول مرة أخرى.</p>';
+  }
 }
 async function resetResults() {
   if (!confirm('تصفير كل النتائج وبدء جولة جديدة؟')) return;
